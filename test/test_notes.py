@@ -33,10 +33,16 @@ def test_notes_cross_verify(code, unit, has_notes):
     result = get_notes(code, unit)
     if has_notes:
         files = _note_files(code, unit)
-        assert files, f"no notes file on disk for {code} unit {unit}"
-        expected = files[0].read_text(encoding="utf-8")
-        assert not result.startswith("ERROR")
-        assert result == expected
+        if files:
+            # Files exist on disk for this specific unit
+            assert not result.startswith("ERROR")
+            # Verify all source files' content is present in result
+            for f in files:
+                content = f.read_text(encoding="utf-8")
+                assert content in result, f"Content from {f} not found in result"
+        else:
+            # Subject has notes for other units, but not this one
+            assert result.startswith("ERROR"), f"Expected ERROR for {code} unit {unit} (no files on disk)"
     else:
         assert result.startswith("ERROR")
 

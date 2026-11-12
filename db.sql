@@ -21,5 +21,4 @@ CREATE TABLE resources (
     file_path     TEXT NOT NULL,
     UNIQUE(subject_id, resource_type, source_id, label)
 );
-
-CREATE INDEX idx_subjects_lookup ON subjects(year);
+1CREATE INDEX idx_subjects_lookup ON subjects(year);

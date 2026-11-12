@@ -30,3 +30,9 @@
 ---
 
 *(Lab subjects won't have notes or PYQs, but still okay to keep syllabus if a user is just looking for it; the LLM can answer from the web if it has the syllabus.)*
+
+---
+
+## TODO
+
+- add optional param for source in get_notes, add sources to availability

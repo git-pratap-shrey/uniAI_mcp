@@ -5,7 +5,7 @@ load_dotenv()
 
 from mcp.server import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
-from .utils import get_syllabus_path, get_notes_path, get_pyq_paths, query_subject_all
+from .utils import get_syllabus_path, get_notes_paths, get_pyq_paths, get_question_bank_paths, query_subject_all
 
 logging.basicConfig(
     level=logging.INFO,
@@ -33,17 +33,27 @@ def get_syllabus(code: str) -> str:
 def get_notes(code: str, unit: int) -> str:
     """
     Fetch the academic notes for a subject. Each subject has units 1-5.
+    Returns all available sources for the unit.
     Check the availability tool first.
     """
 
     if unit < 1 or unit > 5:
         return f"ERROR: Invalid unit {unit}. Valid units are 1-5."
     
-    path = get_notes_path(code, unit)
-    if not path or not path.exists():
+    paths = get_notes_paths(code, unit)
+    if not paths:
         return f"ERROR: Notes missing for subject code {code}, unit {unit}."
     
-    return path.read_text(encoding="utf-8")
+    results = []
+    for path, source_name in paths:
+        if path.exists():
+            content = path.read_text(encoding="utf-8")
+            results.append(f"--- Source: {source_name} ---\n{content}")
+    
+    if not results:
+        return f"ERROR: Notes missing for subject code {code}, unit {unit}."
+    
+    return "\n\n".join(results)
 
 
 @mcp.tool()
@@ -71,6 +81,30 @@ def get_pyq(code: str) -> str:
 
 
 @mcp.tool()
+def get_question_bank(code: str) -> str:
+    """
+    Fetch unit-wise question banks for a subject.
+    Question banks contain comprehensive lists of important questions organized by units.
+    Check the availability tool first.
+    """
+
+    paths = get_question_bank_paths(code)
+    if not paths:
+        return f"ERROR: Question bank missing for subject code {code}."
+    
+    results = []
+    for path, source_name in paths:
+        if path.exists():
+            content = path.read_text(encoding="utf-8")
+            results.append(f"--- Source: {source_name} ---\n{content}")
+    
+    if not results:
+        return f"ERROR: Question bank missing for subject code {code}."
+    
+    return "\n\n".join(results)
+
+
+@mcp.tool()
 def get_availability() -> str:
     """
     Lists the academic content currently supported by this MCP server.
@@ -88,7 +122,7 @@ You are using the uniAI MCP server.
 
 Purpose:
 - Provide university study material.
-- This includes subject-wise and unit-wise notes, previous year questions and current academic syllabus.
+- This includes subject-wise and unit-wise notes, previous year questions, question banks, and current academic syllabus.
 
 Before searching for academic material:
 1. use 'get_availability()' tool.
@@ -97,6 +131,7 @@ Before searching for academic material:
 3. Only then use the available search tools with the correct subject code.
 
 Notes are organized by units (1-5). PYQs are organized by year with variants indexed (e.g., 2026-0, 2026-1).
+Question banks contain comprehensive unit-wise important questions for exam preparation.
 Do not claim that material is available if it is not
 listed in `get_availability` tool.
 """

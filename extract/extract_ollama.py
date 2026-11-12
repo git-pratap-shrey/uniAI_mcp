@@ -12,13 +12,15 @@ import pymupdf
 logging.basicConfig(level=logging.INFO, stream=sys.stderr)
 logger = logging.getLogger(__name__)
 
-GATEWAY   = "http://localhost:8000"
+GATEWAY   = "https://lm-gateway.git-pratap-shrey.online"
 JOBS_FILE = Path("extract/jobs.json")
 FROM_DIR  = Path("extract/from")
 TO_DIR    = Path("extract/to")
 
 TO_DIR.mkdir(parents=True, exist_ok=True)
 jobs = json.loads(JOBS_FILE.read_text()) if JOBS_FILE.exists() else []
+
+submitted = {(j["pdf_name"], j["page_num"]) for j in jobs}
 
 with httpx.Client() as client:
     for filename in sorted(FROM_DIR.iterdir()):
@@ -34,6 +36,10 @@ with httpx.Client() as client:
         logger.info(f"Submitting {filename.name} ({len(doc)} pages) …")
 
         for i, page in enumerate(doc, 1):
+            if (name, i) in submitted:
+                logger.info(f"  page {i} already submitted — skipping")
+                continue
+
             pix    = page.get_pixmap()
             b64    = base64.b64encode(pix.tobytes("png")).decode()
 

@@ -22,7 +22,7 @@ from pathlib import Path
 
 import httpx
 
-GATEWAY = "http://localhost:8000"
+GATEWAY = "https://lm-gateway.git-pratap-shrey.online"
 JOBS_FILE = Path("extract/jobs.json")
 TO_DIR = Path("extract/to")
 POLL_INTERVAL = 3
