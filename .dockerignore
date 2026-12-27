@@ -1,0 +1,15 @@
+.venv
+.git
+.env
+.pytest_cache
+__pycache__
+*.pyc
+
+# Do not bake local data into the image (mounted in compose)
+extract/from
+extract/to
+extract/backup
+backups
+data
+database.db
+resources

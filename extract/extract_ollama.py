@@ -44,8 +44,8 @@ with httpx.Client() as client:
             b64    = base64.b64encode(pix.tobytes("png")).decode()
 
             r = client.post(f"{GATEWAY}/api/async", json={
-                "provider": "ollama_cloud",
-                "model":    "gemma4:cloud",
+                "provider": "openrouter",
+                "model":    "google/gemma-4-31b-it:free",
                 "messages": [{
                     "role": "user",
                     "content": [
