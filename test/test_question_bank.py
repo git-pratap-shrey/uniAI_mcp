@@ -31,6 +31,7 @@ def _question_bank_expected(code):
             "coreconcepts": "Core Concepts",
             "aktu": "AKTU",
             "edushine": "Edushine",
+            "question-bank": "Gateway Classes",
         }
         source_name = source_name_map.get(source_stem, source_stem.replace("-", " ").title())
         parts.append(f"--- Source: {source_name} ---\n{f.read_text(encoding='utf-8')}")

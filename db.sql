@@ -3,8 +3,7 @@ CREATE TABLE subjects (
     year      INTEGER NOT NULL,
     name      TEXT NOT NULL,
     code      TEXT NOT NULL,
-    UNIQUE(code),
-    UNIQUE(year, name)
+    UNIQUE(code)
 );
 
 CREATE TABLE sources (

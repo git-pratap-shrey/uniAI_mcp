@@ -20,3 +20,4 @@ extract/jobs.json
 *.pdf
 *.log
 resources/
+backups/

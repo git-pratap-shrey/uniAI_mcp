@@ -37,6 +37,9 @@ EXTRACT_FROM = Path(os.environ.get("EXTRACT_FROM", BASE_DIR / "extract" / "from"
 EXTRACT_TO = Path(os.environ.get("EXTRACT_TO", BASE_DIR / "extract" / "to"))
 
 # subject dir slug -> (db code, full name, year)
+# Strictly scoped to aktu_btech_subject_codes.csv, deduplicating Sem 2/4/6 mirrors
+# and cross-branch/cross-semester common subjects that share the same course;
+# core H/IH suffixes in v0 map to non-H CSV codes for now.
 SUBJECTS = {
     # Year 1 (Common CSE Stream)
     "physics":                 ("AAS101E",  "Quantum Physics and Applications",                      1),
@@ -51,6 +54,16 @@ SUBJECTS = {
     "ai-prompt":               ("AAI101",   "Introduction to AI and Prompt Engineering",             1),
     "mechanical":              ("AME101A",  "Fundamentals of Mechanical Engineering",                1),
     "evs":                     ("AAC101",   "Environment and Sustainability",                        1),
+    "essentials-of-ds":        ("ACS201",   "Essentials of Data Structure",                          1),
+    "physics-lab":             ("AAS151",   "Applied Physics Lab",                                   1),
+    "chemistry-lab":           ("AAS152D",  "Applied Chemistry for Smart Systems Lab",               1),
+    "electrical-lab":          ("AEE151A",  "Electrical Engineering Lab",                            1),
+    "electronics-lab":         ("AEC151A",  "Electronics Engineering Lab",                           1),
+    "caed-lab":                ("ACE151E",  "Computer-Aided Engineering Drawing Lab",                1),
+    "design-thinking-lab":     ("AID151",   "Innovation & Design Thinking Lab",                      1),
+    "language-lab":            ("AAS153",   "Language Lab",                                          1),
+    "gp-1":                    ("AGP151",   "General Proficiency (Sem 1)",                           1),
+    "gp-2":                    ("AGP251",   "General Proficiency (Sem 2)",                           1),
     # Year 2 (CSE & Allied)
     "math-4":                  ("BAS303",   "Mathematics-IV",                                        2),
     "uhv":                     ("BVE301",   "Universal Human Value and Professional Ethics",         2),
@@ -63,20 +76,29 @@ SUBJECTS = {
     "operating-system":        ("BCS401",   "Operating System",                                      2),
     "tafl":                    ("BCS402",   "Theory of Automata and Formal Languages",               2),
     "java-oops":               ("BCS403",   "Object Oriented Programming with Java",                 2),
-    # Year 3 (Core & Electives)
+    "data-structure-lab":      ("BCS351",   "Data Structure Lab",                                    2),
+    "coa-lab":                 ("BCS352",   "Computer Organization and Architecture Lab",            2),
+    "web-designing-workshop":  ("BCS353",   "Web Designing Workshop",                                2),
+    "internship-y2":           ("BCC351",   "Internship Assessment / Mini Project (Sem 3)",          2),
+    "operating-system-lab":    ("BCS451",   "Operating System Lab",                                  2),
+    "java-oops-lab":           ("BCS452",   "Object Oriented Programming with Java Lab",             2),
+    "cyber-security-workshop": ("BCS453",   "Cyber Security Workshop",                               2),
+    "sports-yoga-2":           ("BVE451",   "Sports and Yoga-II",                                    2),
+    "nss-2":                   ("BVE452",   "NSS-II",                                                2),
+    # Year 3 (CSE, CSE-AI, CSE-AIML, IT)
     "dbms":                    ("BCS501H",  "Database Management System",                            3),
     "daa":                     ("BCS503H",  "Design and Analysis of Algorithm",                      3),
-    "web-technology":          ("BCS502IH", "Web Technology",                                        3),
+    "web-technology":          ("BCS502H",  "Web Technology",                                        3),
     "mlt":                     ("BCS055H",  "Machine Learning Techniques",                           3),
     "oosd":                    ("BCS054H",  "Object Oriented System Design with C++",                3),
     "constitution":            ("BNC501",   "Constitution of India / Indian Traditional Knowledge",  3),
     "ai":                      ("BCAI501",  "Artificial Intelligence",                               3),
-    "data-analytics":          ("BCDS501",  "Introduction to Data Analytics and Visualization",      3),
+    "data-analytics":          ("BCS052",   "Data Analytics",                                        3),
     "itcs":                    ("BNC502",   "Essence of Indian Traditional Knowledge",               3),
     "software-engineering":    ("BCS601",   "Software Engineering",                                  3),
     "compiler-design":         ("BCS602",   "Compiler Design",                                       3),
     "computer-networks":       ("BCS603",   "Computer Networks",                                     3),
-    "big-data":                ("BCDS601",  "Big Data and Analytics",                               3),
+    "big-data":                ("BCS061",   "Big Data",                                              3),
     "statistical-computing":   ("BCS051",   "Statistical Computing",                                 3),
     "computer-graphics":       ("BCS053",   "Computer Graphics",                                     3),
     "math-ai-ml":              ("BCAI051",  "Mathematical Foundation AI, ML and Data Science",       3),
@@ -92,12 +114,27 @@ SUBJECTS = {
     "cyber-forensics":         ("BCAI061",  "Cyber Forensic Analytics",                              3),
     "image-analytics":         ("BCDS061",  "Image Analytics",                                       3),
     "social-media-analytics":  ("BCAM061",  "Social Media Analytics and Data Analysis",              3),
-    "spm":                     ("BOE068",   "Software Project Management",                           3),
-    # Year 4 (CSE, AI, AIML, DS)
+    "stream-processing":       ("BCAM062",  "Stream Processing and Analytics",                       3),
+    "dbms-lab":                ("BCS551H",  "Database Management Systems Lab",                       3),
+    "web-technology-lab":      ("BCS552H",  "Web Technology Lab",                                    3),
+    "daa-lab":                 ("BCS553H",  "Design and Analysis of Algorithm Lab",                  3),
+    "ai-lab":                  ("BCAI551",  "Artificial Intelligence Lab",                           3),
+    "mini-project-y3":         ("BCS554",   "Mini Project / Internship Assessment (Sem 5)",          3),
+    "data-analytics-lab":      ("BADS651",  "Data Analytics Lab",                                    3),
+    "software-engineering-lab": ("BCS651",  "Software Engineering Lab",                              3),
+    "compiler-design-lab":     ("BCS652",   "Compiler Design Lab",                                   3),
+    "computer-networks-lab":   ("BCS653",   "Computer Networks Lab",                                 3),
+    # Year 4 (CSE, CSE-AI, CSE-AIML, IT)
     "ai-4th":                  ("BCS701",   "Artificial Intelligence (7th Sem)",                     4),
     "deep-learning":           ("BAI701",   "Deep Learning",                                         4),
     "cryptography":            ("BCS072",   "Cryptography and Network Security",                     4),
     "generative-ai":           ("BAI070",   "Principles of Generative AI",                           4),
+    "iot":                     ("BCS070",   "Internet of Things",                                    4),
+    "dda":                     ("BCS073",   "Design & Development of Applications",                  4),
+    "mini-project-y4":         ("BCS752",   "Mini Project / Internship Assessment (Sem 7)",          4),
+    "project-1":               ("BCS753",   "Project-I",                                             4),
+    "startup-assessment":      ("BCS754",   "Startup and Entrepreneurial Activity Assessment",       4),
+    "project-2":               ("BCS851",   "Project-II",                                            4),
 }
 
 # source slug in filenames -> name stored in the sources table
@@ -120,6 +157,7 @@ SOURCES = {
     "institute":    "Institute Notes",
     "quantum":      "Quantum Series",
     "aktunotes":    "AKTU Notes",
+    "ycotes":       "YCotes",
 }
 
 AKTU = "AKTU"  # source used by pyq / syllabus

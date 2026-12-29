@@ -9,7 +9,8 @@ uniAI-MCP is a Model Context Protocol (MCP) server that provides AI agents with 
 uniAI-MCP implements the MCP protocol (over streamable HTTP) and exposes the following tools:
 
 1. **`get_availability()`**
-   - Discovers all supported academic years, subjects, codes, and available resource types (`syllabus`, `notes`, `pyq`).
+   - Discovers all supported academic years, subjects, codes, and available resource types (`syllabus`, `notes`, `pyq`, `question_bank`).
+   - A subject lists `question_bank` in `resources` only when it has at least one question bank file. If the flag is absent, do not call `get_question_bank` for that code.
    - Call this first before accessing any university material.
 2. **`get_syllabus(code: str)`**
    - Returns the complete markdown syllabus for the specified subject code (e.g. `BCS501H`).
@@ -17,7 +18,10 @@ uniAI-MCP implements the MCP protocol (over streamable HTTP) and exposes the fol
    - Returns the unit notes for the specified subject code and unit (units 1–5).
 4. **`get_pyq(code: str)`**
    - Returns all previous year questions for the subject, indexed and formatted with year labels (e.g. `2026-0`, `2025-1`).
-5. **`uniAI_instructions` (MCP Prompt)**
+5. **`get_question_bank(code: str)`**
+   - Returns unit-wise question banks for the subject, with a source label for each file.
+   - Available only when `get_availability()` lists `question_bank` in the subject's `resources`. Otherwise it returns an `ERROR: Question bank missing...` string.
+6. **`uniAI_instructions` (MCP Prompt)**
    - Guided prompt instructing AI clients on proper workflow: checking availability first, verifying subject code validity, and serving materials directly.
 
 ---
@@ -39,10 +43,12 @@ resources/
             │   ├── unit3/
             │   ├── unit4/
             │   └── unit5/
-            └── pyq/                # Previous year question papers
-                ├── 2026-0.md
-                ├── 2025-0.md
-                └── ...
+            ├── pyq/                # Previous year question papers
+            │   ├── 2026-0.md
+            │   ├── 2025-0.md
+            │   └── ...
+            └── question_bank/      # Unit-wise important questions
+                └── question-bank.md
 ```
 
 ---
@@ -53,7 +59,7 @@ A lightweight SQLite database (`database.db`) guarantees deterministic resource 
 
 - **`subjects`**: `id`, `year`, `name`, `code` (unique code per subject)
 - **`sources`**: `id`, `name` (e.g., `'AKTU'`, `'Gateway Classes'`)
-- **`resources`**: `id`, `subject_id`, `resource_type` (`'syllabus'`, `'notes'`, `'pyq'`), `source_id`, `label`, `file_path`
+- **`resources`**: `id`, `subject_id`, `resource_type` (`'syllabus'`, `'notes'`, `'pyq'`, `'question_bank'`), `source_id`, `label`, `file_path`
 
 ---
 
@@ -119,7 +125,7 @@ cloudflared tunnel run projects
 
 ## Testing
 
-The project has a comprehensive pytest suite covering availability, syllabi, notes, and PYQs:
+The project has a comprehensive pytest suite covering availability, syllabi, notes, PYQs, and question banks:
 
 ```bash
 # Run all tests
@@ -130,6 +136,7 @@ uv run pytest test/test_availability.py
 uv run pytest test/test_syllabus.py
 uv run pytest test/test_notes.py
 uv run pytest test/test_pyq.py
+uv run pytest test/test_question_bank.py
 ```
 
 ---
@@ -162,3 +169,13 @@ Scripts for processing raw PDFs:
   uv run python extract/poll_results.py
   uv run python extract/poll_results.py --once
   ```
+
+## Add uniAI to Claude
+
+[**Add to Claude**](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=uniAI&connectorUrl=https%3A%2F%2Funiai-mcp.git-pratap-shrey.online%2Fmcp)
+
+If the form opens empty, go to Connectors, add a custom connector and paste:
+`https://uniai-mcp.git-pratap-shrey.online/mcp`
+
+**Claude Code:**
+`claude mcp add --transport http uniai https://uniai-mcp.git-pratap-shrey.online/mcp`
